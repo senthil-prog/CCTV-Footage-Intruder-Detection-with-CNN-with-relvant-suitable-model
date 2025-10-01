@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLOv5 Detection Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 20px;
+            padding: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .chart-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .navbar-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-eye me-2"></i>YOLOv5 Detection Dashboard
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Live Detection</a>
+                <button class="btn refresh-btn ms-2" onclick="refreshAllCharts()">
+                    <i class="fas fa-sync-alt me-1"></i>Refresh
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="dashboard-container">
+            <h1 class="text-center mb-4">
+                <i class="fas fa-chart-bar me-2"></i>Real-Time Detection Analytics
+            </h1>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-bullseye fa-2x mb-2"></i>
+                        <h3 id="total-detections">0</h3>
+                        <p>Total Detections</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-shapes fa-2x mb-2"></i>
+                        <h3 id="unique-objects">0</h3>
+                        <p>Unique Objects</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-percentage fa-2x mb-2"></i>
+                        <h3 id="avg-confidence">0%</h3>
+                        <p>Avg Confidence</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-clock fa-2x mb-2"></i>
+                        <h3 id="avg-time">0ms</h3>
+                        <p>Avg Processing Time</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-chart-bar me-2"></i>Object Detection Counts</h4>
+                        <div id="object-counts-chart" class="loading">
+                            <i class="fas fa-spinner fa-spin fa-2x"></i>
+                            <p>Loading chart...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-chart-area me-2"></i>Confidence Score Distribution</h4>
+                        <div id="confidence-chart" class="loading">
+                            <i class="fas fa-spinner fa-spin fa-2x"></i>
+                            <p>Loading chart...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-chart-line me-2"></i>Real-Time Detection Time Series</h4>
+                        <div id="timeseries-chart" class="loading">
+                            <i class="fas fa-spinner fa-spin fa-2x"></i>
+                            <p>Loading chart...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-tachometer-alt me-2"></i>Detection Performance</h4>
+                        <div id="performance-chart" class="loading">
+                            <i class="fas fa-spinner fa-spin fa-2x"></i>
+                            <p>Loading chart...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Function to load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+                
+                document.getElementById('total-detections').textContent = stats.total_detections;
+                document.getElementById('unique-objects').textContent = stats.unique_objects;
+                document.getElementById('avg-confidence').textContent = (stats.avg_confidence * 100).toFixed(1) + '%';
+                document.getElementById('avg-time').textContent = (stats.avg_processing_time * 1000).toFixed(0) + 'ms';
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Function to load a chart
+        async function loadChart(endpoint, containerId) {
+            try {
+                const response = await fetch(endpoint);
+                const data = await response.json();
+                const container = document.getElementById(containerId);
+                container.innerHTML = `<img src="data:image/png;base64,${data.chart}" class="chart-img" alt="Chart">`;
+            } catch (error) {
+                console.error(`Error loading chart ${containerId}:`, error);
+                document.getElementById(containerId).innerHTML = '<p class="text-danger">Error loading chart</p>';
+            }
+        }
+
+        // Function to refresh all charts
+        async function refreshAllCharts() {
+            // Show loading state
+            const chartContainers = ['object-counts-chart', 'confidence-chart', 'timeseries-chart', 'performance-chart'];
+            chartContainers.forEach(id => {
+                document.getElementById(id).innerHTML = `
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                        <p>Loading chart...</p>
+                    </div>
+                `;
+            });
+
+            // Load stats and charts
+            await loadStats();
+            await Promise.all([
+                loadChart('/api/chart/object_counts', 'object-counts-chart'),
+                loadChart('/api/chart/confidence', 'confidence-chart'),
+                loadChart('/api/chart/timeseries', 'timeseries-chart'),
+                loadChart('/api/chart/performance', 'performance-chart')
+            ]);
+        }
+
+        // Initial load
+        refreshAllCharts();
+
+        // Auto-refresh every 5 seconds
+        setInterval(refreshAllCharts, 5000);
+    </script>
+</body>
+</html>

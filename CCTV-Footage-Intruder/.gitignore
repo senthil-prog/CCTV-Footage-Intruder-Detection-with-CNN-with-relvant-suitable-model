@@ -1,0 +1,63 @@
+# -----------------------------
+# Python & Virtual Environment
+# -----------------------------
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# -----------------------------
+# IDE / Editor Settings
+# -----------------------------
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# -----------------------------
+# OS-generated files
+# -----------------------------
+.DS_Store
+Thumbs.db
+
+# -----------------------------
+# Model Checkpoints / Weights
+# -----------------------------
+*.pt
+*.pth
+*.h5
+*.ckpt
+
+# -----------------------------
+# Logs / Output / Temp Files
+# -----------------------------
+logs/
+outputs/
+*.log
+*.tmp
+*.bak
+
+# -----------------------------
+# Datasets (avoid pushing large data)
+# -----------------------------
+Data/
+dataset/
+datasets/
+Data/Deepfish/
+
+# -----------------------------
+# Static or Temporary Images
+# -----------------------------
+static/tmp.jpg
+temp/
+*.png
+*.jpg
+*.jpeg
+
+# -----------------------------
+# Environment / Config Files
+# -----------------------------
+.env
+.env.*
+*.config
